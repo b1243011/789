@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>吉祥如意抽籤系統</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Microsoft JhengHei','微軟正黑體',sans-serif;}
+body{background-color:#f8f3e9;color:#333;padding:20px;min-height:100vh;}
+.container{
+  max-width:1200px;
+  margin:0 auto;
+  display:flex;
+  flex-wrap:wrap;
+  gap:20px;
+}
+
+/* 廣告區固定在左側 */
+.ad-container{
+  flex:1; 
+  min-width:250px;
+  background:#fff;
+  border-radius:10px;
+  padding:20px;
+  box-shadow:0 5px 15px rgba(0,0,0,0.1);
+  order:0; /* 左側 */
+}
+.ad-title{text-align:center;color:#d4af37;margin-bottom:15px;padding-bottom:10px;border-bottom:2px solid #f0e6d2;}
+.ad-content{display:flex;flex-direction:column;gap:15px;}
+.ad-item{background:#f9f5eb;border-radius:8px;padding:15px;text-align:center;border:1px solid #e8dcbf;transition:transform 0.3s;cursor:pointer;}
+.ad-item:hover{transform:translateY(-5px);box-shadow:0 5px 15px rgba(0,0,0,0.1);}
+.ad-item img{width:70%;max-width:120px;display:block;margin:0 auto 8px auto;}
+.ad-item h3{color:#b8860b;margin-bottom:5px;}
+
+/* 主內容區 */
+.main-content{
+  flex:2; 
+  min-width:300px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+  order:1; /* 右側 */
+}
+
+header{width:100%;text-align:center;padding:20px;margin-bottom:20px;background:linear-gradient(135deg,#d4af37,#b8860b);border-radius:10px;color:#fff;display:flex;justify-content:space-between;align-items:center;}
+h1{font-size:2.5rem;margin-bottom:10px;}
+.user-info{display:flex;align-items:center;gap:15px;background:rgba(255,255,255,0.2);padding:10px 20px;border-radius:50px;cursor:pointer;position:relative;}
+.user-menu{position:absolute;top:100%;right:0;background:white;border-radius:8px;box-shadow:0 5px 15px rgba(0,0,0,0.2);padding:10px 0;width:200px;display:none;}
+.user-menu.active{display:block;}
+.user-menu-item{padding:10px 20px;color:#333;cursor:pointer;display:flex;align-items:center;gap:10px;}
+.user-menu-item:hover{background:#f0e6d2;}
+.draws-left{background:#8b4513;color:white;padding:5px 15px;border-radius:20px;font-weight:bold;}
+
+.auth-container{background:#fff;border-radius:10px;padding:30px;box-shadow:0 5px 15px rgba(0,0,0,0.1);display:none;}
+.auth-container.active{display:block;}
+.auth-tabs{display:flex;margin-bottom:20px;}
+.auth-tab{padding:15px 30px;background:#f0e6d2;border:none;border-radius:8px 8px 0 0;cursor:pointer;font-size:1.1rem;flex:1;text-align:center;}
+.auth-tab.active{background:#d4af37;color:white;font-weight:bold;}
+.auth-form{display:none;}
+.auth-form.active{display:block;}
+.form-group{margin-bottom:20px;}
+.form-group label{display:block;margin-bottom:8px;color:#8b4513;font-weight:bold;}
+.form-group input{width:100%;padding:12px;border:2px solid #d4af37;border-radius:8px;font-size:1rem;}
+.auth-button{background:linear-gradient(135deg,#d4af37,#b8860b);color:white;border:none;padding:15px;font-size:1.2rem;border-radius:8px;cursor:pointer;width:100%;transition:all 0.3s;}
+.auth-button:hover{transform:translateY(-3px);box-shadow:0 5px 15px rgba(184,134,11,0.4);}
+
+.lottery-container{background:#fff;border-radius:10px;padding:30px;box-shadow:0 5px 15px rgba(0,0,0,0.1);display:flex;flex-direction:column;align-items:center;}
+.lottery-title{color:#d4af37;margin-bottom:20px;text-align:center;}
+.lottery-box{width:280px;height:350px;background:linear-gradient(135deg,#f9f5eb,#f0e6d2);border-radius:15px;border:3px solid #d4af37;display:flex;justify-content:center;align-items:center;margin-bottom:30px;position:relative;overflow:hidden;box-shadow:0 10px 25px rgba(0,0,0,0.1);}
+.lottery-result{font-size:2rem;font-weight:bold;color:#d4af37;text-align:center;padding:20px;transition:transform 0.5s;}
+.controls{display:flex;flex-direction:column;align-items:center;gap:15px;width:100%;}
+.draw-button{background:linear-gradient(135deg,#d4af37,#b8860b);color:white;border:none;padding:15px 40px;font-size:1.2rem;border-radius:50px;cursor:pointer;transition:all 0.3s;box-shadow:0 5px 15px rgba(184,134,11,0.3);}
+.draw-button:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(184,134,11,0.4);}
+.draw-button:disabled{background:#cccccc;cursor:not-allowed;transform:none;box-shadow:none;}
+.history{width:100%;margin-top:30px;}
+.history-title{color:#d4af37;margin-bottom:15px;text-align:center;}
+.history-list{background:#f9f5eb;border-radius:8px;padding:15px;max-height:200px;overflow-y:auto;border:1px solid #e8dcbf;}
+.history-item{padding:10px;border-bottom:1px solid #e8dcbf;display:flex;justify-content:space-between;}
+.history-item:last-child{border-bottom:none;}
+footer{width:100%;text-align:center;margin-top:30px;padding:20px;color:#888;}
+
+.notification{position:fixed;top:20px;right:20px;padding:15px 20px;background:#4caf50;color:white;border-radius:8px;box-shadow:0 5px 15px rgba(0,0,0,0.2);transform:translateX(100%);transition:transform 0.3s;z-index:1000;}
+.notification.show{transform:translateX(0);}
+
+.purchase-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:flex;justify-content:center;align-items:center;z-index:1000;display:none;}
+.purchase-modal.active{display:flex;}
+.purchase-content{background:#fff;padding:30px;border-radius:15px;width:350px;max-width:90%;position:relative;}
+.purchase-content h3{color:#b8860b;margin-bottom:15px;text-align:center;}
+.purchase-content .form-group input{width:100%;padding:10px;margin-bottom:15px;border:1px solid #d4af37;border-radius:8px;}
+.purchase-content button{background:linear-gradient(135deg,#d4af37,#b8860b);color:white;border:none;padding:12px;font-size:1.1rem;border-radius:8px;width:100%;cursor:pointer;}
+.purchase-content .close-btn{position:absolute;top:10px;right:15px;cursor:pointer;color:#b8860b;font-weight:bold;font-size:1.2rem;}
+
+@keyframes drawAnimation{0%{transform:scale(1);}50%{transform:scale(1.1);}100%{transform:scale(1);}}
+.drawing{animation:drawAnimation 0.5s infinite;}
+
+@media (max-width:768px){
+  .container{flex-direction:column;} 
+  .ad-container, .main-content{width:100%; order:0;} /* 上下排列 */
+}
+</style>
+</head>
+<body>
+<div class="container">
+  <!-- 廣告區左側 -->
+  <div class="ad-container">
+    <h3 class="ad-title">廣告區</h3>
+    <div class="ad-content">
+      <div class="ad-item" onclick="openPurchaseForm('招財貓擺飾')">
+        <img src="Lucky Cat.png" alt="招財貓">
+        <h3>招財貓擺飾</h3>
+        <p>招財進寶，家運亨通！</p>
+      </div>
+      <div class="ad-item" onclick="openPurchaseForm('幸運手鍊')">
+        <img src="Bracelet.png" alt="幸運手鍊">
+        <h3>幸運手鍊</h3>
+        <p>開運招福，帶來好運氣！</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 主內容右側 -->
+  <div class="main-content">
+    <header>
+      <div>
+        <h1>吉祥如意抽籤系統</h1>
+        <p>心誠則靈，抽支好籤帶給您好運氣</p>
+      </div>
+      <div class="user-info" id="userInfo">
+        <i class="fas fa-user"></i>
+        <span id="userStatus">訪客</span>
+        <div class="draws-left" id="drawsLeft">2次抽籤</div>
+        <div class="user-menu" id="userMenu">
+          <div class="user-menu-item" onclick="logout()">登出</div>
+          <div class="user-menu-item" onclick="viewBackendData()">查看抽籤資料(測試)</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="auth-container" id="authContainer">
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuthTab('login')">登入</button>
+        <button class="auth-tab" onclick="switchAuthTab('register')">註冊</button>
+      </div>
+      <form class="auth-form active" id="loginForm">
+        <div class="form-group"><label>帳號</label><input type="text" id="loginUsername"></div>
+        <div class="form-group"><label>密碼</label><input type="password" id="loginPassword"></div>
+        <button type="button" class="auth-button" onclick="login()">登入</button>
+      </form>
+      <form class="auth-form" id="registerForm">
+        <div class="form-group"><label>帳號</label><input type="text" id="registerUsername"></div>
+        <div class="form-group"><label>密碼</label><input type="password" id="registerPassword"></div>
+        <button type="button" class="auth-button" onclick="register()">註冊</button>
+      </form>
+    </div>
+
+    <div class="lottery-container">
+      <h2 class="lottery-title">抽籤區</h2>
+      <div class="lottery-box"><div class="lottery-result" id="lotteryResult">請選擇類別並抽籤</div></div>
+      <div class="controls">
+        <div class="form-group">
+          <label>抽籤類別</label>
+          <select id="fortuneCategory">
+            <option value="general">綜合運勢</option>
+            <option value="study">學業</option>
+            <option value="wealth">財運</option>
+            <option value="career">事業</option>
+            <option value="family">家庭</option>
+            <option value="love">愛情</option>
+          </select>
+        </div>
+        <button class="draw-button" id="drawButton" onclick="drawFortune()">抽籤</button>
+      </div>
+      <div class="history">
+        <h3 class="history-title">抽籤紀錄</h3>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 購買模態窗 -->
+<div class="purchase-modal" id="purchaseModal">
+  <div class="purchase-content">
+    <span class="close-btn" onclick="closePurchaseForm()">×</span>
+    <h3 id="productTitle">購買商品</h3>
+    <div class="form-group"><input type="text" id="buyerName" placeholder="姓名"></div>
+    <div class="form-group"><input type="text" id="buyerPhone" placeholder="電話"></div>
+    <div class="form-group"><input type="text" id="buyerAddress" placeholder="地址"></div>
+    <button onclick="submitPurchase()">提交訂單</button>
+  </div>
+</div>
+
+<div class="notification" id="notification">通知訊息</div>
+<footer>© 2025 吉祥如意抽籤系統</footer>
+
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+<script>
+let userDraws=2;
+let currentUser=null;
+const loginForm=document.getElementById('loginForm');
+const registerForm=document.getElementById('registerForm');
+const authContainer=document.getElementById('authContainer');
+const userInfo=document.getElementById('userInfo');
+const userStatus=document.getElementById('userStatus');
+const drawsLeft=document.getElementById('drawsLeft');
+const lotteryResult=document.getElementById('lotteryResult');
+const historyList=document.getElementById('historyList');
+const userMenu=document.getElementById('userMenu');
+
+const categoryFortunes={
+general:["大吉：萬事如意","中吉：順利平安","小吉：平安吉祥"],
+study:["學業大吉：成績進步","學業中吉：穩定學習","學業小吉：稍有收穫"],
+wealth:["財運大吉：財源廣進","財運中吉：小有進帳","財運小吉：守財有道"],
+career:["事業大吉：升職加薪","事業中吉：工作順利","事業小吉：穩定發展"],
+family:["家庭大吉：和睦幸福","家庭中吉：平安健康","家庭小吉：平順相處"],
+love:["愛情大吉：甜蜜幸福","愛情中吉：感情順利","愛情小吉：細水長流"]
+};
+
+function switchAuthTab(tab){
+document.querySelectorAll('.auth-tab').forEach(t=>t.classList.remove('active'));
+document.querySelectorAll('.auth-form').forEach(f=>f.classList.remove('active'));
+if(tab==='login'){loginForm.classList.add('active');document.querySelector('.auth-tab:nth-child(1)').classList.add('active');}
+else{registerForm.classList.add('active');document.querySelector('.auth-tab:nth-child(2)').classList.add('active');}
+}
+
+function showNotification(msg){
+const notification=document.getElementById('notification');
+notification.textContent=msg;
+notification.classList.add('show');
+setTimeout(()=>{notification.classList.remove('show');},2000);
+}
+
+function login(){
+const u=document.getElementById('loginUsername').value;
+const p=document.getElementById('loginPassword').value;
+const users=JSON.parse(localStorage.getItem('users')||'[]');
+const user=users.find(x=>x.username===u && x.password===p);
+if(user){currentUser=user;authContainer.classList.remove('active');updateUserUI();showNotification('登入成功');}
+else showNotification('帳號或密碼錯誤');
+}
+
+function register(){
+const u=document.getElementById('registerUsername').value;
+const p=document.getElementById('registerPassword').value;
+if(!u||!p){showNotification('請輸入完整資料');return;}
+let users=JSON.parse(localStorage.getItem('users')||'[]');
+if(users.find(x=>x.username===u)){showNotification('帳號已存在');return;}
+users.push({username:u,password:p});
+localStorage.setItem('users',JSON.stringify(users));
+showNotification('註冊成功，請登入');
+switchAuthTab('login');
+}
+
+function logout(){currentUser=null;updateUserUI();showNotification('已登出');}
+
+function updateUserUI(){
+userStatus.textContent=currentUser?currentUser.username:'訪客';
+drawsLeft.textContent=currentUser?'不限次數':userDraws+'次抽籤';
+}
+
+function drawFortune(){
+if(userDraws<=0&&!currentUser){showNotification('免費抽籤已用完，請登入以繼續');authContainer.classList.add('active');return;}
+const category=document.getElementById('fortuneCategory').value;
+const fortunes=categoryFortunes[category];
+lotteryResult.classList.add('drawing');
+setTimeout(()=>{
+lotteryResult.classList.remove('drawing');
+const result=fortunes[Math.floor(Math.random()*fortunes.length)];
+lotteryResult.textContent=result;
+saveDrawRecord({time:new Date().toLocaleString(),category,result});
+renderHistory();
+},800);
+if(!currentUser) userDraws--;
+updateUserUI();
+}
+
+function saveDrawRecord(record){
+const records=JSON.parse(localStorage.getItem('drawRecords')||'[]');
+if(currentUser) record.userId=currentUser.username;
+records.push(record);
+localStorage.setItem('drawRecords',JSON.stringify(records));
+}
+
+function renderHistory(){
+const records=JSON.parse(localStorage.getItem('drawRecords')||'[]');
+historyList.innerHTML='';
+records.slice(-5).reverse().forEach(r=>{
+const div=document.createElement('div');
+div.className='history-item';
+div.textContent=`[${r.time}] ${r.category}：${r.result}`;
+historyList.appendChild(div);
+});
+}
+
+userInfo.addEventListener('click',()=>{userMenu.classList.toggle('active');});
+
+function viewBackendData(){const records=JSON.parse(localStorage.getItem('drawRecords')||'[]');console.log(records);alert('資料已輸出至控制台');}
+
+function openPurchaseForm(product){document.getElementById('productTitle').textContent=product;document.getElementById('purchaseModal').classList.add('active');}
+function closePurchaseForm(){document.getElementById('purchaseModal').classList.remove('active');}
+function submitPurchase(){closePurchaseForm();showNotification('訂單已送出！');}
+renderHistory();
+updateUserUI();
+</script>
+</body>
+</html>
